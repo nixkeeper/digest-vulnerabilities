@@ -9,8 +9,10 @@ Read through its public API, without an account:
 - /api/v1/suggestions?status=published: each published suggestion's CVE,
   title, severity, the products and versions the CVE record says are
   affected, and its packages with their version and status (affected,
-  unaffected or unknown) on nixos-unstable. Ten a page, newest modified
-  first, and a page is large (~700 KB: every package's every channel).
+  unaffected or unknown) on nixos-unstable. The matches people rejected
+  are listed too, marked "ignored" (since 2026-11-30): they're left out.
+  Ten a page, newest modified first, and a page is large (~700 KB: every
+  package's every channel).
 - /api/v1/issues: each issue's status (affected, not affected, not for us,
   won't fix, unknown) and GitHub issue. Ten a page, small.
 
@@ -69,8 +71,10 @@ TOKEN_ISSUE_PAGES = 60
 
 # The state's version, read again from the start when older: 2 keeps
 # packages with no channel data (1 left them out); 3 reads the tracker's
-# "branches" (2026-10-08: 2 read "channels", gone, so every status null).
-VERSION = 3
+# "branches" (2026-10-08: 2 read "channels", gone, so every status null);
+# 4 leaves ignored packages out (2026-11-30: 3 took them as matches, every
+# status null).
+VERSION = 4
 # A package's status on a channel, when its sub-branches differ: the worst.
 RANK = {"unaffected": 0, "unknown": 1, "affected": 2}
 # Issue statuses, as the API gives them.
@@ -145,6 +149,27 @@ def severity(metrics):
     }
 
 
+def matched(packages):
+    """A suggestion's packages that are its CVE's, {attribute: what the
+    tracker knows of it}, without those people rejected ("ignored": KDE
+    Dolphin's CVE is matched to dolphin-emu too, by name).
+
+    Since 2026-11-30 each is {"package": ..., "status": "active" or
+    "ignored"}; before, only the active ones were listed, as they are. One
+    in neither shape raises ValueError: the tracker's format changed, and
+    the digest keeps what it had instead of taking it wrong."""
+    found = {}
+    for attr, entry in sorted((packages or {}).items()):
+        if "package" in entry:
+            if entry.get("status") == "ignored":
+                continue
+            entry = entry["package"]
+        if "branches" not in entry and "channels" not in entry:
+            raise ValueError(f"{attr}: neither branches nor channels, a new format?")
+        found[attr] = entry
+    return found
+
+
 def suggestion(s):
     """What the digest keeps of a published suggestion: its CVE, issue,
     title, severity, the affected products' version constraints as the CVE
@@ -155,7 +180,7 @@ def suggestion(s):
     # version and status null.
     packages = {
         attr: on_channel(package) or {"version": None, "status": None}
-        for attr, package in sorted((s.get("packages") or {}).items())
+        for attr, package in matched(s.get("packages")).items()
     }
     return {
         "cve": s.get("cve_id"),
@@ -171,11 +196,13 @@ def suggestion(s):
 
 
 def issue(i):
-    """What the digest keeps of an issue."""
+    """What the digest keeps of an issue. Its GitHub issue is an object with
+    its state since November 2026, only its address before."""
+    github = i.get("github_issue") or {}
     return {
         "title": i.get("title"),
         "status": ISSUE_STATUS.get(i.get("status"), "unknown"),
-        "github": i.get("github_issue_url"),
+        "github": github.get("url") or i.get("github_issue_url"),
     }
 
 
@@ -311,12 +338,15 @@ def update(state, get=None):
     errors = []
     found = state.setdefault("suggestions", {})
     issues = state.setdefault("issues", {})
-    if state.get("version", 1) < VERSION:
-        # Read before older suggestions' packages were kept: read them all
-        # again (what was read stays meanwhile).
-        state["suggestionsPass"] = {"n": 0, "page": 1}
-    state["version"] = VERSION
     s_cycle = state.setdefault("suggestionsPass", {"n": 0, "page": 1})
+    if state.get("version", 1) < VERSION:
+        # Read by an older version: read them all again, as fast as the
+        # first pass. What was read stays meanwhile, and the passes are
+        # counted on, so the digest stays complete.
+        s_cycle["page"] = 1
+        state["backfillUntil"] = s_cycle["n"] + 1
+    state["version"] = VERSION
+    backfilling = s_cycle["n"] < state.get("backfillUntil", 1)
     i_cycle = state.setdefault("issuesPass", {"n": 0, "page": 1})
     read = 0
     changed = False
@@ -346,7 +376,8 @@ def update(state, get=None):
                 counted(get, SUGGESTIONS, head, 1, take_suggestion)
                 if not changed or head["page"] == 1:  # nothing new, or the end
                     break
-            counted(get, SUGGESTIONS, s_cycle, ROTATE_PAGES, take_suggestion)
+            pages = backfill if backfilling else ROTATE_PAGES
+            counted(get, SUGGESTIONS, s_cycle, pages, take_suggestion)
             forget_unseen(found, s_cycle)
     except READ_ERRORS as e:
         errors.append(f"suggestions: {e}")

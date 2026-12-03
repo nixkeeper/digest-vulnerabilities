@@ -121,6 +121,41 @@ class Reading(unittest.TestCase):
         self.assertEqual(only["branches"]["release-26.11"]["status"], "affected")
         self.assertIsNone(tracker.on_channel({"branches": {}}))
 
+    def test_ignored_packages_left_out(self):
+        # The shape since 2026-11-30, a real one: KDE Dolphin's CVE, matched
+        # by name to the Dolphin emulator's packages too, which people
+        # rejected.
+        with open(os.path.join(HERE, "suggestions-ignored.json")) as f:
+            dolphin = json.load(f)["results"][0]
+        self.assertIn("dolphin-emu-primehack", dolphin["packages"])
+        got = tracker.suggestion(dolphin)["packages"]
+        self.assertEqual(list(got), ["kdePackages.dolphin"])
+        found = got["kdePackages.dolphin"]
+        self.assertEqual((found["version"], found["branch"]), ("26.04.0", "master"))
+        self.assertEqual(found["branches"]["release-25.11"]["status"], "affected")
+
+    def test_an_unknown_shape_stops_the_reading(self):
+        odd = made(1)
+        odd[0]["packages"] = {"aspell": {"somewhere": {"else": {}}}}
+        fake = Fake(made(1))
+        state = {}
+        tracker.update(state, fake)
+        kept = copy.deepcopy(state["suggestions"]["1"]["packages"])
+        fake.lists["suggestions"] = odd
+        _, errors = tracker.update(state, fake)
+        self.assertIn("aspell", errors[0])
+        self.assertEqual(state["suggestions"]["1"]["packages"], kept)
+
+    def test_an_issues_github_issue(self):
+        url = "https://github.com/NixOS/nixpkgs/issues/514681"
+        now = {"title": "t", "status": "A", "github_issue": {"url": url}}
+        before = {"title": "t", "status": "A", "github_issue_url": url}
+        for i in (now, before):
+            self.assertEqual(tracker.issue(i)["github"], url)
+        self.assertIsNone(
+            tracker.issue({"status": "A", "github_issue": None})["github"]
+        )
+
     def test_packages_without_channel_data_kept(self):
         old = copy.deepcopy(SAMPLE[0])
         old["packages"]["aspell"]["channels"] = {}  # no longer evaluated
@@ -178,15 +213,23 @@ class Passes(unittest.TestCase):
 
     def test_an_older_state_is_read_again(self):
         fake = Fake(made(45))  # 5 pages
-        state = {"suggestionsPass": {"n": 3, "page": 2}}  # version 1's
-        with mock.patch.object(tracker, "BACKFILL_PAGES", 1):
+        state = {"suggestionsPass": {"n": 3, "page": 2}, "issuesPass": {"n": 3}}
+        state["issuesPass"]["page"] = 1
+        with (
+            mock.patch.object(tracker, "BACKFILL_PAGES", 4),
+            mock.patch.object(tracker, "ROTATE_PAGES", 1),
+            mock.patch.object(tracker, "HEAD_PAGES", 1),
+        ):
             tracker.update(state, fake)
             self.assertEqual(state["version"], tracker.VERSION)
-            # Back to a first pass, from page 1, a backfill's pages a run.
-            self.assertEqual(state["suggestionsPass"], {"n": 0, "page": 2})
-            self.assertIn(tracker.page_url(tracker.SUGGESTIONS, 1), fake.asked)
-            tracker.update(state, fake)  # now version 2: not again
-            self.assertEqual(state["suggestionsPass"]["page"], 3)
+            # From page 1, a backfill's pages a run, the digest complete
+            # meanwhile (nixkeeper doesn't use one that isn't).
+            self.assertEqual(state["suggestionsPass"], {"n": 3, "page": 5})
+            self.assertTrue(tracker.complete(state))
+            tracker.update(state, fake)  # the pass ends
+            self.assertEqual(state["suggestionsPass"], {"n": 4, "page": 1})
+            tracker.update(state, fake)  # the slow rotation again
+            self.assertEqual(state["suggestionsPass"], {"n": 4, "page": 2})
 
     def test_gone_after_two_passes_unseen(self):
         fake = Fake(made(5))

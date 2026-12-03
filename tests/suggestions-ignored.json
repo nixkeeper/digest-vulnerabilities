@@ -1,0 +1,165 @@
+{
+ "count": 1,
+ "next": null,
+ "previous": null,
+ "results": [
+  {
+   "id": 5885,
+   "status": "published",
+   "issue_code": "NIXPKGS-2026-1288",
+   "cve_id": "CVE-2026-41525",
+   "title": "",
+   "affected_products": [
+    {
+     "name": "Dolphin",
+     "version_constraints": [
+      [
+       "affected",
+       "<25.12.3"
+      ]
+     ],
+     "cpes": []
+    }
+   ],
+   "metrics": [
+    {
+     "format": "cvssV3_1",
+     "vector_string": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:L",
+     "base_score": 6.5,
+     "base_severity": "MEDIUM",
+     "human_readable": [
+      {
+       "label": "Attack Vector (AV)",
+       "value": "Local (L)"
+      },
+      {
+       "label": "Attack Complexity (AC)",
+       "value": "High (H)"
+      },
+      {
+       "label": "Privileges Required (PR)",
+       "value": "None (N)"
+      },
+      {
+       "label": "User Interaction (UI)",
+       "value": "Required (R)"
+      },
+      {
+       "label": "Scope (S)",
+       "value": "Unchanged (U)"
+      },
+      {
+       "label": "Confidentiality (C)",
+       "value": "High (H)"
+      },
+      {
+       "label": "Integrity (I)",
+       "value": "High (H)"
+      },
+      {
+       "label": "Availability (A)",
+       "value": "Low (L)"
+      },
+      {
+       "label": "Modified Attack Vector (MAV)",
+       "value": "Local (L)"
+      },
+      {
+       "label": "Modified Attack Complexity (MAC)",
+       "value": "High (H)"
+      },
+      {
+       "label": "Modified Privileges Required (MPR)",
+       "value": "None (N)"
+      },
+      {
+       "label": "Modified User Interaction (MUI)",
+       "value": "Required (R)"
+      },
+      {
+       "label": "Modified Confidentiality (MC)",
+       "value": "High (H)"
+      },
+      {
+       "label": "Modified Scope (MS)",
+       "value": "Unchanged (U)"
+      },
+      {
+       "label": "Modified Integrity (MI)",
+       "value": "High (H)"
+      },
+      {
+       "label": "Modified Availability (MA)",
+       "value": "Low (L)"
+      }
+     ]
+    }
+   ],
+   "packages": {
+    "libretro.dolphin": {
+     "package": {
+      "branches": {
+       "master": {
+        "version": "0-unstable-2025-08-05",
+        "status": "affected",
+        "updated": "2026-04-28T18:28:44.604463Z",
+        "src_position": "https://github.com/NixOS/nixpkgs/blob/dfa1e6982e80e1b6a887a4e8d9f45dc9c98ede4d/pkgs/applications/emulators/libretro/cores/dolphin.nix#L88"
+       },
+       "release-25.11": {
+        "version": "0-unstable-2025-08-05",
+        "status": "affected",
+        "updated": "2026-04-27T06:49:45.236271Z",
+        "src_position": "https://github.com/NixOS/nixpkgs/blob/ec333863325cbfa797ab194fd58745f0ac60ab6a/pkgs/applications/emulators/libretro/cores/dolphin.nix#L79"
+       }
+      },
+      "description": "Port of Dolphin to libretro"
+     },
+     "status": "ignored",
+     "added": false
+    },
+    "kdePackages.dolphin": {
+     "package": {
+      "branches": {
+       "master": {
+        "version": "26.04.0",
+        "status": "unknown",
+        "updated": "2026-04-28T18:28:44.604463Z",
+        "src_position": "https://github.com/NixOS/nixpkgs/blob/dfa1e6982e80e1b6a887a4e8d9f45dc9c98ede4d/pkgs/kde/gear/dolphin/default.nix#L6"
+       },
+       "release-25.11": {
+        "version": "25.08.3",
+        "status": "affected",
+        "updated": "2026-04-27T06:49:45.236271Z",
+        "src_position": "https://github.com/NixOS/nixpkgs/blob/ec333863325cbfa797ab194fd58745f0ac60ab6a/pkgs/kde/gear/dolphin/default.nix#L6"
+       }
+      },
+      "description": "File manager by KDE"
+     },
+     "status": "active",
+     "added": false
+    },
+    "dolphin-emu-primehack": {
+     "package": {
+      "branches": {
+       "master": {
+        "version": "1.0.8",
+        "status": "affected",
+        "updated": "2026-04-28T18:28:44.604463Z",
+        "src_position": "https://github.com/NixOS/nixpkgs/blob/dfa1e6982e80e1b6a887a4e8d9f45dc9c98ede4d/pkgs/by-name/do/dolphin-emu-primehack/package.nix#L179"
+       },
+       "release-25.11": {
+        "version": "1.0.8",
+        "status": "affected",
+        "updated": "2026-04-27T06:49:45.236271Z",
+        "src_position": "https://github.com/NixOS/nixpkgs/blob/ec333863325cbfa797ab194fd58745f0ac60ab6a/pkgs/by-name/do/dolphin-emu-primehack/package.nix#L179"
+       }
+      },
+      "description": "Dolphin fork with Metroid Prime Trilogy mouse and keyboard controls"
+     },
+     "status": "ignored",
+     "added": false
+    }
+   }
+  }
+ ]
+}
