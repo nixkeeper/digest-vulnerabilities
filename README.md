@@ -17,7 +17,9 @@ CVEs for nixpkgs.
   security team's triage. CVE records (from the official CVE List) are
   matched to nixpkgs packages automatically, then people accept or reject
   each match; accepted ones are published as issues (`NIXPKGS-2026-2925`,
-  each with a GitHub issue on nixpkgs). Read through its public API, no
+  each with a GitHub issue on nixpkgs). A package people rejected for a CVE
+  ("ignored": KDE Dolphin's CVE is matched to the Dolphin emulator's
+  packages by name) is left out. Read through its public API, no
   account: published suggestions (CVE, severity, affected version ranges,
   packages and their status on nixpkgs master) and issues (status, GitHub
   issue).
