@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "osv": {
+    "advisories": 363,
+    "ecosystems": {
+      "CRAN": 14,
+      "Hackage": 54,
+      "PyPI": 9840,
+      "RubyGems": 909,
+      "opam": 35
+    },
+    "inSets": 81331,
+    "nixpkgsIndexedAt": "2027-01-02T16:15:40+00:00",
+    "packages": 219,
+    "readAt": "2027-01-02T21:15:17+00:00"
+  },
+  "tracker": {
+    "complete": true,
+    "issues": 4249,
+    "packages": 2605,
+    "pass": {
+      "issues": {
+        "n": 372,
+        "page": 241
+      },
+      "suggestions": {
+        "n": 13,
+        "page": 430
+      }
+    },
+    "readAt": "2027-01-02T21:15:17+00:00",
+    "suggestions": 6993,
+    "token": "used",
+    "tokenExpiry": "2027-01-15"
+  }
+}
